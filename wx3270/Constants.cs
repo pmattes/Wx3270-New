@@ -130,6 +130,11 @@ THIS SOFTWARE IS PROVIDED BY PAUL MATTES ""AS IS"" AND ANY EXPRESS OR IMPLIED WA
             public const string Detached = "-detached";
 
             /// <summary>
+            /// Option to write a default profile to a file and exit.
+            /// </summary>
+            public const string Dpfile = "-dpfile";
+
+            /// <summary>
             /// Dump the localization dictionary in JSON format.
             /// </summary>
             public const string DumpLocalization = "-dumplocalization";
