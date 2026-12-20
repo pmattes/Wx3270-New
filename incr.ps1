@@ -180,9 +180,11 @@ if ($commit)
     }
     if ($push) {
         Write-Host -ForegroundColor Green "Pushing $version"
-        & git push
+        & git push origin
+        & git push wxfer
         if (-not $pre) {
-            & git push --tags
+            & git push origin --tags
+            & git push wxfer --tags
         }
     }
 }
@@ -218,6 +220,7 @@ if ($commit) {
     & git commit -m"Get ready for $new_display_version"
     if ($push) {
         Write-Host -ForegroundColor Green "Pushing $new_display_version"
-        & git push
+        & git push origin
+        & git push wxfer
     }
 }
