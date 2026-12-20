@@ -642,6 +642,7 @@ Options:
             var restrictAllow = RestrictAllow.Neither;
             var portable = false;
             var noPortable = false;
+            string dpfile = null;
 
             var s = new Stopwatch();
             s.Start();
@@ -677,6 +678,9 @@ Options:
                             break;
                         case Constants.Option.Detached:
                             this.Detached = true;
+                            break;
+                        case Constants.Option.Dpfile:
+                            dpfile = args[++i];
                             break;
                         case Constants.Option.DumpLocalization:
                             this.DumpLocalization = args[++i];
@@ -1026,6 +1030,18 @@ Options:
             catch (Exception e)
             {
                 ErrorBox.Show(e.Message, "wx3270 Localization", MessageBoxIcon.Information);
+            }
+
+            // Dump the default-profile file, if asked.
+            if (dpfile != null)
+            {
+                this.Splash.Stop();
+                using (FileStream stream = new FileStream(dpfile, FileMode.Create, FileAccess.Write, FileShare.Read))
+                {
+                    Wx3270.ProfileManager.SerializeProfile(stream, Profile.DefaultProfile);
+                }
+
+                Environment.Exit(0);
             }
 
             // Set up the Registry wrapper.

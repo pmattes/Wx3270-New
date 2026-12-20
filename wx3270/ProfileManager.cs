@@ -14,7 +14,6 @@ namespace Wx3270
     using System.Windows.Forms;
 
     using I18nBase;
-    using Microsoft.Win32;
     using Newtonsoft.Json;
     using Wx3270.Contracts;
 
@@ -517,6 +516,36 @@ namespace Wx3270
                 error = e.Message;
                 return null;
             }
+        }
+
+        /// <summary>
+        /// Serialize a profile.
+        /// </summary>
+        /// <param name="stream">Open stream to write to.</param>
+        /// <param name="profile">Profile to serialize.</param>
+        public static void SerializeProfile(FileStream stream, Profile profile)
+        {
+            // Lock the first byte, so readers won't see an incomplete file.
+            stream.Lock(0, 1);
+
+            // Rewind.
+            stream.Position = 0;
+            using (var writer = new StreamWriter(stream, Encoding.UTF8, 1024, true))
+            {
+                // Serialize the stream, indented for human readability.
+                var serializer = new JsonSerializer();
+                var jsonWriter = new JsonTextWriter(writer)
+                {
+                    Formatting = Formatting.Indented,
+                };
+                serializer.Serialize(jsonWriter, profile);
+            }
+
+            // Truncate the file here, in case we are overwriting it.
+            stream.SetLength(stream.Position);
+
+            // Unlock.
+            stream.Unlock(0, 1);
         }
 
         /// <inheritdoc />
@@ -1203,36 +1232,6 @@ namespace Wx3270
             }
 
             return symbol + "+";
-        }
-
-        /// <summary>
-        /// Serialize a profile.
-        /// </summary>
-        /// <param name="stream">Open stream to write to.</param>
-        /// <param name="profile">Profile to serialize.</param>
-        private static void SerializeProfile(FileStream stream, Profile profile)
-        {
-            // Lock the first byte, so readers won't see an incomplete file.
-            stream.Lock(0, 1);
-
-            // Rewind.
-            stream.Position = 0;
-            using (var writer = new StreamWriter(stream, Encoding.UTF8, 1024, true))
-            {
-                // Serialize the stream, indented for human readability.
-                var serializer = new JsonSerializer();
-                var jsonWriter = new JsonTextWriter(writer)
-                {
-                    Formatting = Formatting.Indented,
-                };
-                serializer.Serialize(jsonWriter, profile);
-            }
-
-            // Truncate the file here, in case we are overwriting it.
-            stream.SetLength(stream.Position);
-
-            // Unlock.
-            stream.Unlock(0, 1);
         }
 
         /// <summary>
