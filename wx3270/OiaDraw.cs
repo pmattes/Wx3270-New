@@ -587,6 +587,36 @@ namespace Wx3270
         }
 
         /// <summary>
+        /// Change the selection size.
+        /// </summary>
+        /// <param name="image">Screen image.</param>
+        private void ChangeOiaSelection(ScreenImage image)
+        {
+            var text = string.Empty;
+            var tip = string.Empty;
+            if (image.GetSelectionSize(out int rows, out int columns, out int cells))
+            {
+                if (image.SelectState == SelectState.LastNvt && rows > 1)
+                {
+                    // Multi-line NVT selections are continuous, not rectangular, so only the number of characters is meaningful.
+                    text = cells.ToString();
+                    tip = string.Format(I18n.Get(OiaToolTipName.SelectionCount), cells);
+                }
+                else
+                {
+                    text = string.Format("{0}x{1}", rows, columns);
+                    tip = string.Format(I18n.Get(OiaToolTipName.SelectionSize), rows, columns);
+                }
+            }
+
+            if (this.oiaSelection.Text != text)
+            {
+                this.oiaSelection.Text = text;
+                this.toolTip1.SetToolTip(this.oiaSelection, tip);
+            }
+        }
+
+        /// <summary>
         /// Initialize localized OIA strings.
         /// </summary>
         private void InitOiaLocalization()
@@ -638,6 +668,9 @@ namespace Wx3270
             I18n.LocalizeGlobal(OiaToolTipName.NotSecure, "Connection is not secure");
 
             I18n.LocalizeGlobal(OiaToolTipName.CursorPos, "Cursor is at row {0}, column {1} (1-origin)");
+
+            I18n.LocalizeGlobal(OiaToolTipName.SelectionSize, "Selection: {0} rows by {1} columns");
+            I18n.LocalizeGlobal(OiaToolTipName.SelectionCount, "Selection: {0} characters");
 
             // Localize other static tool tips.
             this.toolTip1.SetToolTip(this.oiaLu, I18n.Localize(this.oiaLu, I18n.ToolTipName, this.toolTip1.GetToolTip(this.oiaLu)));
@@ -841,6 +874,16 @@ namespace Wx3270
             /// Cursor position.
             /// </summary>
             public static readonly string CursorPos = I18n.Combine(nameof(MainScreen), I18n.ToolTipName, "CursorPos");
+
+            /// <summary>
+            /// Size of a rectangular selection.
+            /// </summary>
+            public static readonly string SelectionSize = I18n.Combine(nameof(MainScreen), I18n.ToolTipName, "SelectionSize");
+
+            /// <summary>
+            /// Number of characters in a continuous selection.
+            /// </summary>
+            public static readonly string SelectionCount = I18n.Combine(nameof(MainScreen), I18n.ToolTipName, "SelectionCount");
 
             /// <summary>
             /// Waiting for input field.
