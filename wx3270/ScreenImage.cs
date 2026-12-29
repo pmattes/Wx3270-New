@@ -4,6 +4,7 @@
 
 namespace Wx3270
 {
+    using System;
     using System.Threading;
 
     /// <summary>
@@ -358,6 +359,38 @@ namespace Wx3270
             }
 
             return ret;
+        }
+
+        /// <summary>
+        /// Gets the dimensions of the current selection.
+        /// </summary>
+        /// <param name="rows">Returned number of rows spanned by the selection.</param>
+        /// <param name="columns">Returned number of columns spanned by the selection.</param>
+        /// <param name="cells">Returned number of selected cells.</param>
+        /// <returns>True if anything is selected.</returns>
+        public bool GetSelectionSize(out int rows, out int columns, out int cells)
+        {
+            int minRow = int.MaxValue, maxRow = -1, minColumn = int.MaxValue, maxColumn = -1;
+            cells = 0;
+
+            for (var row = 0; row < this.MaxRows; row++)
+            {
+                for (var column = 0; column < this.MaxColumns; column++)
+                {
+                    if ((this.Image[row, column].GraphicRendition & GraphicRendition.Selected) != 0)
+                    {
+                        cells++;
+                        minRow = Math.Min(minRow, row);
+                        maxRow = Math.Max(maxRow, row);
+                        minColumn = Math.Min(minColumn, column);
+                        maxColumn = Math.Max(maxColumn, column);
+                    }
+                }
+            }
+
+            rows = cells != 0 ? maxRow - minRow + 1 : 0;
+            columns = cells != 0 ? maxColumn - minColumn + 1 : 0;
+            return cells != 0;
         }
 
         /// <summary>

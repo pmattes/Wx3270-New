@@ -95,6 +95,7 @@
     <Compile Include="ImportUnitTest.cs" />
     <Compile Include="ProfileUnitTest.cs" />
     <Compile Include="NicknameUnitTest.cs" />
+    <Compile Include="ScreenImageUnitTest.cs" />
     <Compile Include="Properties\AssemblyInfo.cs">
       <ExcludeFromStyleCop>True</ExcludeFromStyleCop>
     </Compile>

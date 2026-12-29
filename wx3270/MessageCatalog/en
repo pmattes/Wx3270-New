@@ -786,6 +786,8 @@
   "MainScreen.toolTip.Script": "Script is running",
   "MainScreen.toolTip.Scrolled": "Screen is scrolled",
   "MainScreen.toolTip.Secure": "Connection is secure",
+  "MainScreen.toolTip.SelectionCount": "Selection: {0} characters",
+  "MainScreen.toolTip.SelectionSize": "Selection: {0} rows by {1} columns",
   "MainScreen.toolTip.SysWait": "Host responded to AID but has not unlocked the keyboard",
   "MainScreen.toolTip.TcpPending": "TCP connection pending",
   "MainScreen.toolTip.TelnetPending": "TELNET negotiation pending",

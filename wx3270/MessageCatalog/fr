@@ -786,6 +786,8 @@
   "MainScreen.toolTip.Script": "Script en cours d'exécution",
   "MainScreen.toolTip.Scrolled": "La fenêtre est défilée",
   "MainScreen.toolTip.Secure": "La connexion est sécurisée",
+  "MainScreen.toolTip.SelectionCount": "Sélection : {0} caractères",
+  "MainScreen.toolTip.SelectionSize": "Sélection : {0} lignes sur {1} colonnes",
   "MainScreen.toolTip.SysWait": "L'hôte a répondu à l'AID mais n'a pas débloqué le clavier",
   "MainScreen.toolTip.TcpPending": "Connexion TCP en cours",
   "MainScreen.toolTip.TelnetPending": "Négociation TELNET en cours",
