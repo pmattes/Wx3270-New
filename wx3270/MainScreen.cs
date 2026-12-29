@@ -1729,6 +1729,7 @@ Press Alt-F4 or Alt-Q to exit wx3270.");
             this.oiaAltShift.Text = string.Empty;
             this.oiaCx.Text = string.Empty;
             this.oiaReverse.Text = string.Empty;
+            this.oiaSelection.Text = string.Empty;
             this.ChangeOiaInsert(defState);
             this.ChangeOiaTls(defState);
             this.ChangeOiaLu(defState);
@@ -2760,6 +2761,11 @@ Press Alt-F4 or Alt-Q to exit wx3270.");
         /// <param name="updateState">Update state.</param>
         private void ProcessUpdate(ScreenUpdateType updateType, UpdateState updateState)
         {
+            if (updateState.ScreenImage != null)
+            {
+                this.ChangeOiaSelection(updateState.ScreenImage);
+            }
+
             switch (updateType)
             {
                 case ScreenUpdateType.Screen:
