@@ -51,6 +51,7 @@
             this.oiaAltShift = new System.Windows.Forms.Label();
             this.oiaCx = new System.Windows.Forms.Label();
             this.oiaReverse = new System.Windows.Forms.Label();
+            this.oiaSelection = new System.Windows.Forms.Label();
             this.topLeftLayoutPanel = new System.Windows.Forms.FlowLayoutPanel();
             this.startLeftPictureBox = new System.Windows.Forms.PictureBox();
             this.actionsBox = new System.Windows.Forms.PictureBox();
@@ -334,6 +335,7 @@
             this.oiaLayoutPanel.Controls.Add(this.oiaAltShift, 14, 0);
             this.oiaLayoutPanel.Controls.Add(this.oiaCx, 12, 0);
             this.oiaLayoutPanel.Controls.Add(this.oiaReverse, 24, 0);
+            this.oiaLayoutPanel.Controls.Add(this.oiaSelection, 21, 0);
             this.oiaLayoutPanel.ForeColor = System.Drawing.Color.RoyalBlue;
             this.oiaLayoutPanel.Location = new System.Drawing.Point(0, 168);
             this.oiaLayoutPanel.Margin = new System.Windows.Forms.Padding(0);
@@ -620,6 +622,22 @@
             this.oiaReverse.TabIndex = 9;
             this.oiaReverse.Text = "R";
             this.oiaReverse.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            // 
+            // oiaSelection
+            // 
+            this.oiaSelection.AutoSize = true;
+            this.oiaLayoutPanel.SetColumnSpan(this.oiaSelection, 3);
+            this.oiaSelection.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.oiaSelection.Font = new System.Drawing.Font("Consolas", 12F);
+            this.oiaSelection.ForeColor = System.Drawing.Color.RoyalBlue;
+            this.oiaSelection.Location = new System.Drawing.Point(504, 0);
+            this.oiaSelection.Margin = new System.Windows.Forms.Padding(0);
+            this.oiaSelection.Name = "oiaSelection";
+            this.oiaSelection.Size = new System.Drawing.Size(72, 41);
+            this.oiaSelection.TabIndex = 10;
+            this.oiaSelection.Tag = "Main";
+            this.oiaSelection.Text = "24x80";
+            this.oiaSelection.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             // 
             // topLeftLayoutPanel
             // 
@@ -2535,6 +2553,7 @@
         private System.Windows.Forms.Timer noFlashTimer;
         private System.Windows.Forms.ToolStripMenuItem fileTransferMenuItem;
         private System.Windows.Forms.Label oiaReverse;
+        private System.Windows.Forms.Label oiaSelection;
         private System.Windows.Forms.ToolStripMenuItem toolStripMenuItem2;
         private System.Windows.Forms.ToolStripMenuItem pA1ToolStripMenuItem1;
         private System.Windows.Forms.ToolStripMenuItem pA2ToolStripMenuItem1;
