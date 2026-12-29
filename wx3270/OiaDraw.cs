@@ -596,9 +596,9 @@ namespace Wx3270
             var tip = string.Empty;
             if (image.GetSelectionSize(out int rows, out int columns, out int cells))
             {
-                if (image.SelectState == SelectState.LastNvt && rows > 1)
+                if (image.SelectState == SelectState.LastNvt)
                 {
-                    // Multi-line NVT selections are continuous, not rectangular, so only the number of characters is meaningful.
+                    // NVT selections are continuous, not rectangular, so only the number of characters is meaningful.
                     text = cells.ToString();
                     tip = string.Format(I18n.Get(OiaToolTipName.SelectionCount), cells);
                 }
