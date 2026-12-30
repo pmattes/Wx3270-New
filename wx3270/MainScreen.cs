@@ -770,7 +770,11 @@ Press Alt-F4 or Alt-Q to exit wx3270.");
             this.oiaLockFlowLayoutPanel.Controls.CopyTo(oiaControls, this.oiaLayoutPanel.Controls.Count);
             foreach (var oiaField in oiaControls)
             {
-                if (colorMode && (oiaField == this.oiaLock || oiaField == this.oiaLockNative))
+                if (colorMode && oiaField == this.oiaSelection)
+                {
+                    oiaField.ForeColor = this.colors.HostColors[HostColor.NeutralWhite];
+                }
+                else if (colorMode && (oiaField == this.oiaLock || oiaField == this.oiaLockNative))
                 {
                     oiaField.ForeColor = this.colors.HostColors[this.oiaLock.Tag != null ? HostColor.Red : HostColor.NeutralWhite];
                 }

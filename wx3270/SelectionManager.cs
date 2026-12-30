@@ -753,67 +753,9 @@ namespace Wx3270
             result = string.Empty;
             anySelected = false;
 
-            // Get the selection.
-            var selection = new List<string>();
-            string selectLine = string.Empty;
             var image = this.app.ScreenImage;
-            for (var row = 0; row < image.LogicalRows; row++)
-            {
-                for (var column = 0; column < image.LogicalColumns; column++)
-                {
-                    var i = image.Image[row, column];
-                    if (!i.GraphicRendition.HasFlag(GraphicRendition.Selected) || i.GraphicRendition.HasFlag(GraphicRendition.NoCopy))
-                    {
-                        continue;
-                    }
-
-                    if (i.GraphicRendition.HasFlag(GraphicRendition.PrivateUse))
-                    {
-                        selectLine += ((char)((int)i.Text + B3270.PuaBase)).ToString();
-                        continue;
-                    }
-
-                    if (i.GraphicRendition.HasFlag(GraphicRendition.Order))
-                    {
-                        selectLine += " ";
-                        continue;
-                    }
-
-                    if (!i.IsDbcsRight)
-                    {
-                        // Orindary selected text. This includes the left side of DBCS characters.
-                        selectLine += i.Text;
-                    }
-                    else if (!image.Image[row, column - 1].GraphicRendition.HasFlag(GraphicRendition.Selected))
-                    {
-                        // For the right side of a DBCS cell that is selected, and whose left side isn't, include
-                        // the left side.
-                        selectLine += image.Image[row, column - 1].Text;
-                    }
-                }
-
-                if (this.app.SelectState == SelectState.LastNvt &&
-                    row != image.LogicalRows - 1 &&
-                    image.Image[row, image.LogicalColumns - 1].GraphicRendition.HasFlag(GraphicRendition.Wrap))
-                {
-                    // Continuous selections with a line wrap. Just continue.
-                    continue;
-                }
-
-                if (!string.IsNullOrEmpty(selectLine))
-                {
-                    if (this.app.SelectState == SelectState.LastNvt)
-                    {
-                        // In NVT select mode, strip trailing blanks from the end of each line.
-                        selectLine = selectLine.TrimEnd(new[] { ' ', '\u4040' });
-                    }
-
-                    selection.Add(selectLine);
-                    selectLine = string.Empty;
-                }
-            }
-
-            if (selection.Count() == 0)
+            var selection = image.GetSelectionText();
+            if (selection == null)
             {
                 return PassthruResult.Success;
             }
@@ -822,14 +764,13 @@ namespace Wx3270
 
             // Copy to the clipboard.
             var dataObject = new DataObject();
-            dataObject.SetText(string.Join(Environment.NewLine, selection), TextDataFormat.UnicodeText);
-            dataObject.SetText(string.Join(Environment.NewLine, selection), TextDataFormat.Text);
+            dataObject.SetText(selection, TextDataFormat.UnicodeText);
+            dataObject.SetText(selection, TextDataFormat.Text);
             try
             {
                 this.app.Invoke(new MethodInvoker(() =>
                 {
-                    Clipboard.Clear();
-                    Clipboard.SetDataObject(dataObject, true);
+                    Clipboard.SetDataObject(dataObject, false);
                 }));
             }
             catch (Exception e)

@@ -50,14 +50,45 @@ namespace Wx3270
         public void SelectionSizeNvt()
         {
             var image = new ScreenImage();
+            image.Resize(3, 10, false);
+            image.SelectState = SelectState.LastNvt;
 
             // Part of one row.
-            image.SetSelectNvt(85, 94);
-            VerifySelection(image, 1, 10, 10);
+            image.Image[0, 0].Text = 'A';
+            image.SetSelectNvt(0, 4);
+            VerifySelection(image, 1, 5, 1);
 
-            // From the end of one row to the beginning of the next. The selection spans every column.
-            image.SetSelectNvt(75, 84);
-            VerifySelection(image, 2, 80, 10);
+            // From the end of one row to the next. Trailing blanks are removed, and the newline
+            // gets a CR/LF before the first non-blank character on the next line.
+            image.Image[1, 2].Text = 'B';
+            image.SetSelectNvt(0, 12);
+            VerifySelection(image, 2, 10, 6);
+            Assert.AreEqual("A" + System.Environment.NewLine + "  B", image.GetSelectionText());
+
+            // A selected blank line still contributes the newline emitted by the copy logic.
+            image.Image[1, 2].Text = ' ';
+            image.SetSelectNvt(0, 12);
+            VerifySelection(image, 2, 10, 3);
+            Assert.AreEqual("A" + System.Environment.NewLine, image.GetSelectionText());
+        }
+
+        /// <summary>
+        /// Test that an NVT DBCS character counts as one copied character.
+        /// </summary>
+        [TestMethod]
+        public void SelectionSizeNvtDbcs()
+        {
+            var image = new ScreenImage();
+            image.Resize(1, 10, false);
+            image.SelectState = SelectState.LastNvt;
+            image.Image[0, 0].Text = 'X';
+            image.Image[0, 0].GraphicRendition = GraphicRendition.Wide;
+            image.Image[0, 1].Text = '\0';
+            image.Image[0, 1].GraphicRendition = GraphicRendition.Wide;
+
+            image.SetSelectNvt(0, 1);
+
+            VerifySelection(image, 1, 2, 1);
         }
 
         /// <summary>

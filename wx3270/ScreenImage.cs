@@ -5,6 +5,8 @@
 namespace Wx3270
 {
     using System;
+    using System.Collections.Generic;
+    using System.Text;
     using System.Threading;
 
     /// <summary>
@@ -371,7 +373,7 @@ namespace Wx3270
         public bool GetSelectionSize(out int rows, out int columns, out int cells)
         {
             int minRow = int.MaxValue, maxRow = -1, minColumn = int.MaxValue, maxColumn = -1;
-            cells = 0;
+            var selectedCells = 0;
 
             for (var row = 0; row < this.MaxRows; row++)
             {
@@ -379,7 +381,7 @@ namespace Wx3270
                 {
                     if ((this.Image[row, column].GraphicRendition & GraphicRendition.Selected) != 0)
                     {
-                        cells++;
+                        selectedCells++;
                         minRow = Math.Min(minRow, row);
                         maxRow = Math.Max(maxRow, row);
                         minColumn = Math.Min(minColumn, column);
@@ -388,9 +390,74 @@ namespace Wx3270
                 }
             }
 
-            rows = cells != 0 ? maxRow - minRow + 1 : 0;
-            columns = cells != 0 ? maxColumn - minColumn + 1 : 0;
+            rows = selectedCells != 0 ? maxRow - minRow + 1 : 0;
+            columns = selectedCells != 0 ? maxColumn - minColumn + 1 : 0;
+            var selectionText = this.SelectState == SelectState.LastNvt ? this.GetSelectionText() : null;
+            cells = this.SelectState == SelectState.LastNvt ? selectionText?.Length ?? 0 : selectedCells;
             return cells != 0;
+        }
+
+        /// <summary>
+        /// Gets the text that will be copied for the current selection.
+        /// </summary>
+        /// <returns>Selected text, or <c>null</c> if there is no copyable selection.</returns>
+        public string GetSelectionText()
+        {
+            var selection = new List<string>();
+            var selectLine = new StringBuilder();
+            for (var row = 0; row < this.LogicalRows; row++)
+            {
+                for (var column = 0; column < this.LogicalColumns; column++)
+                {
+                    var cell = this.Image[row, column];
+                    if (!cell.GraphicRendition.HasFlag(GraphicRendition.Selected) ||
+                        cell.GraphicRendition.HasFlag(GraphicRendition.NoCopy))
+                    {
+                        continue;
+                    }
+
+                    if (cell.GraphicRendition.HasFlag(GraphicRendition.PrivateUse))
+                    {
+                        selectLine.Append((char)((int)cell.Text + B3270.PuaBase));
+                    }
+                    else if (cell.GraphicRendition.HasFlag(GraphicRendition.Order))
+                    {
+                        selectLine.Append(' ');
+                    }
+                    else if (!cell.IsDbcsRight)
+                    {
+                        selectLine.Append(cell.Text);
+                    }
+                    else if (!this.Image[row, column - 1].GraphicRendition.HasFlag(GraphicRendition.Selected))
+                    {
+                        selectLine.Append(this.Image[row, column - 1].Text);
+                    }
+                }
+
+                if (this.SelectState == SelectState.LastNvt &&
+                    row != this.LogicalRows - 1 &&
+                    this.Image[row, this.LogicalColumns - 1].GraphicRendition.HasFlag(GraphicRendition.Wrap))
+                {
+                    continue;
+                }
+
+                if (selectLine.Length != 0)
+                {
+                    if (this.SelectState == SelectState.LastNvt)
+                    {
+                        while (selectLine.Length != 0 &&
+                            (selectLine[selectLine.Length - 1] == ' ' || selectLine[selectLine.Length - 1] == '\u4040'))
+                        {
+                            selectLine.Length--;
+                        }
+                    }
+
+                    selection.Add(selectLine.ToString());
+                    selectLine.Clear();
+                }
+            }
+
+            return selection.Count != 0 ? string.Join(Environment.NewLine, selection) : null;
         }
 
         /// <summary>
